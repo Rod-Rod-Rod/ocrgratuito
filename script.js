@@ -96,26 +96,13 @@ async function leerCarta() {
     $('nota').textContent = 'No es una contraseña. Todavía.';
 }
 
-// Junta los renglones cortados y separa los párrafos donde hay punto
-function ordenarTexto(texto) {
-    const parrafos = [];
-    for (const linea of texto.split('\n').map((l) => l.trim()).filter(Boolean)) {
-        const ultimo = parrafos.length - 1;
-        if (ultimo >= 0 && !parrafos[ultimo].endsWith('.')) parrafos[ultimo] += ` ${linea}`;
-        else parrafos.push(linea);
-    }
-    return parrafos.join('\n\n');
-}
-
 async function leerImagen() {
-    const { data } = await Tesseract.recognize(imagenElegida, 'spa', {
-        logger: ({ status, progress }) => {
-            if (status !== 'recognizing text') return;
-            avanzar(progress);
-            decir(`Leyendo ${Math.round(progress * 100)}%`, 'ocupado');
-        }
+    const { texto, hayCodigo } = await leerTexto(imagenElegida, (parte) => {
+        avanzar(parte);
+        decir(`Leyendo ${Math.round(parte * 100)}%`, 'ocupado');
     });
-    resultado.value = ordenarTexto(data.text);
+    resultado.value = texto;
+    if (hayCodigo) $('nota').textContent = 'Hay un código o contraseña. Revisa letras parecidas, como O y 0.';
 }
 
 async function convertirImagen() {
