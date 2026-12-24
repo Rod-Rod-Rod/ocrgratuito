@@ -4,17 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Convierte una imagen en texto desde el navegador, sin subirla a ningún servidor.">
-    <meta name="theme-color" content="#000080">
+    <meta name="theme-color" content="#0054e3">
     <title>Conversor de imagen a texto</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23000080' d='M0 0h32v32H0z'/><path stroke='%23fff' stroke-width='4' d='M8 9h16M16 9v16'/></svg>">
-    <link rel="stylesheet" href="styles.css?v=1">
+    <link rel="stylesheet" href="styles.css?v=3">
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
     <script src="ocr.js?v=2" defer></script>
-    <script src="script.js?v=2" defer></script>
+    <script src="script.js?v=3" defer></script>
 </head>
 <body>
+    <div class="ventana">
     <header>
+        <span class="icono" aria-hidden="true">T</span>
         <h1>Conversor de imagen a texto</h1>
+        <span class="controles" aria-hidden="true"><i class="minimizar"></i><i class="maximizar"></i><i class="cerrar"></i></span>
     </header>
 
     <main>
@@ -46,5 +49,21 @@
             <div class="hundido barra" aria-hidden="true"><div id="progreso"></div></div>
         </footer>
     </main>
+    </div>
+
+    <nav class="tareas" aria-label="Barra de tareas">
+        <details id="inicio">
+            <summary><span class="bandera" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Inicio</summary>
+            <div class="menu">
+                <p>Conversor</p>
+                <button type="button" data-hace="imagenInput">Elegir imagen</button>
+                <button type="button" data-hace="pegar">Pegar imagen</button>
+                <button type="button" data-hace="convertir">Convertir</button>
+                <button type="button" data-hace="copiar">Copiar texto</button>
+            </div>
+        </details>
+        <span class="tarea" aria-hidden="true"><span class="icono">T</span><span>Conversor de imagen a texto</span></span>
+        <time id="reloj"></time>
+    </nav>
 </body>
 </html>
