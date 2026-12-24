@@ -5,6 +5,7 @@ const resultado = $('resultado');
 
 let imagenElegida = null;
 let ocupado = false;
+let regreso = null;
 
 function decir(texto, clase = '') {
     $('estado').textContent = texto;
@@ -26,6 +27,7 @@ function actualizarBotones() {
 function mostrarImagen(archivo) {
     if (ocupado) return;
     if (!archivo?.type.startsWith('image/')) return decir('Eso no es una imagen', 'falla');
+    salirDeNoche();
     URL.revokeObjectURL(imagenMostrada.src);
     imagenElegida = archivo;
     imagenMostrada.src = URL.createObjectURL(archivo);
@@ -36,14 +38,23 @@ function mostrarImagen(archivo) {
     actualizarBotones();
 }
 
+// Borra el mensaje de la carta y vuelve al gris
+function salirDeNoche() {
+    clearTimeout(regreso);
+    if (!document.body.classList.contains('noche')) return;
+    document.body.classList.remove('noche');
+    resultado.value = '';
+    $('nota').textContent = '';
+}
+
 function quitarImagen() {
+    salirDeNoche();
     URL.revokeObjectURL(imagenMostrada.src);
     imagenElegida = null;
     imagenMostrada.removeAttribute('src');
     imagenMostrada.hidden = true;
     $('vacio').hidden = false;
     $('imagenInput').value = '';
-    document.body.classList.remove('noche');
     avanzar(0);
     decir('Listo');
     actualizarBotones();
@@ -94,6 +105,7 @@ async function leerCarta() {
         await new Promise((listo) => setTimeout(listo, 90));
     }
     $('nota').textContent = 'No es una contraseña. Todavía.';
+    regreso = setTimeout(quitarImagen, 7000);
 }
 
 async function leerImagen() {
@@ -108,7 +120,7 @@ async function leerImagen() {
 async function convertirImagen() {
     if (!imagenElegida || ocupado) return;
     ocupado = true;
-    document.body.classList.remove('noche');
+    salirDeNoche();
     $('nota').textContent = '';
     resultado.value = '';
     avanzar(0);
