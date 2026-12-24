@@ -163,27 +163,3 @@ document.addEventListener('drop', (e) => {
     zona.classList.remove('encima');
     if (e.dataTransfer.files[0]) mostrarImagen(e.dataTransfer.files[0]);
 });
-
-// Barra de tareas
-const inicio = $('inicio');
-inicio.addEventListener('toggle', () => {
-    for (const boton of inicio.querySelectorAll('[data-hace]')) boton.disabled = ocupado || $(boton.dataset.hace).disabled;
-});
-inicio.addEventListener('click', (e) => {
-    const hace = e.target.dataset.hace;
-    if (!hace) return;
-    inicio.open = false;
-    $(hace).click();
-});
-document.addEventListener('click', (e) => { if (!inicio.contains(e.target)) inicio.open = false; });
-document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !inicio.open) return;
-    inicio.open = false;
-    inicio.querySelector('summary').focus();
-});
-
-function ponerHora() {
-    $('reloj').textContent = new Date().toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true });
-}
-ponerHora();
-setInterval(ponerHora, 5000);
