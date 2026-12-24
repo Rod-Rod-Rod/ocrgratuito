@@ -35,14 +35,10 @@ main {
 
 h1 {
     margin: 0;
-    padding: 12px 16px;
-    background: var(--azul);
-    border: 2px solid #000;
-    color: #fff;
+    padding-bottom: 10px;
+    border-bottom: 4px double var(--tinta);
     font-size: clamp(1.1rem, 4.5vw, 1.5rem);
     line-height: 1.25;
-    text-align: center;
-    text-transform: uppercase;
 }
 
 h2 {
@@ -222,18 +218,71 @@ input:focus-visible + .boton {
     clip-path: inset(0 100% 0 0);
 }
 
-/* Cuando lee algo que no debería */
+/* Cuando lee algo que no debería: terminal vieja */
 .noche {
-    --fondo: #000;
-    --panel: #0b0b0b;
-    --papel: #000;
-    --tinta: #f4f1ea;
-    --luz: #333;
-    --sombra: #1c1c1c;
+    --fondo: #0a0d08;
+    --panel: #0a0d08;
+    --papel: #0a0d08;
+    --tinta: #5dff7a;
+    --azul: #5dff7a;
+    --luz: #1f7a33;
+    --sombra: #1f7a33;
+    text-shadow: 0 0 6px rgb(93 255 122 / 0.55);
 }
 
-.noche #progreso {
-    --azul: #b3202a;
+/* Rayitas del monitor */
+.noche::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.28) 2px 4px);
+    pointer-events: none;
+}
+
+.noche h1 {
+    border-bottom: 1px solid var(--luz);
+}
+
+.noche h1::before {
+    content: "> " / "";
+}
+
+.noche .panel {
+    border: 1px solid var(--luz);
+}
+
+.noche .hundido {
+    border-width: 1px;
+}
+
+.noche button,
+.noche .boton {
+    background: none;
+    border: 1px solid var(--tinta);
+    outline-color: transparent;
+    color: var(--tinta);
+    text-shadow: inherit;
+}
+
+.noche .principal:not(:disabled) {
+    background: var(--tinta);
+    border-color: var(--tinta);
+    color: #0a0d08;
+    text-shadow: none;
+}
+
+.noche button:disabled {
+    border-color: var(--luz);
+    color: #2f9a48;
+}
+
+.noche button:focus-visible,
+.noche input:focus-visible + .boton {
+    outline-color: var(--tinta);
+}
+
+.noche textarea::placeholder {
+    color: #38b552;
 }
 
 @keyframes parpadeo {
