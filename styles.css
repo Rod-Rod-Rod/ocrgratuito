@@ -1,0 +1,283 @@
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --fondo: #c0c0c0;
+    --panel: #dedede;
+    --papel: #fff;
+    --tinta: #000;
+    --azul: #000080;
+    --luz: #fff;
+    --sombra: #808080;
+}
+
+body {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 20px;
+    background: var(--fondo);
+    color: var(--tinta);
+    font: 1rem/1.5 "Courier New", Courier, monospace;
+    transition: background 1s, color 1s;
+}
+
+header,
+main {
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+}
+
+h1 {
+    margin: 0;
+    padding: 12px 16px;
+    background: var(--azul);
+    border: 2px solid #000;
+    color: #fff;
+    font-size: clamp(1.1rem, 4.5vw, 1.5rem);
+    line-height: 1.25;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+h2 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+main {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-height: 760px;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    background: var(--panel);
+    border: 4px double var(--tinta);
+    transition: background 1s, border-color 1s;
+}
+
+/* Pantallas y campos: metidos en la máquina */
+.hundido {
+    background: var(--papel);
+    border: 3px solid;
+    border-color: var(--sombra) var(--luz) var(--luz) var(--sombra);
+}
+
+#zona {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 260px;
+    padding: 12px;
+    text-align: center;
+}
+
+#zona.encima {
+    outline: 3px dashed var(--azul);
+    outline-offset: -10px;
+}
+
+#vacio {
+    max-width: 17rem;
+    margin: 0;
+}
+
+#imagenMostrada {
+    max-width: 100%;
+    max-height: 330px;
+    object-fit: contain;
+}
+
+textarea {
+    flex: 1;
+    width: 100%;
+    min-height: 260px;
+    padding: 12px;
+    color: inherit;
+    border-radius: 0;
+    font: inherit;
+    resize: none;
+}
+
+textarea::placeholder {
+    color: #555;
+    opacity: 1;
+}
+
+.botones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+button,
+.boton {
+    min-height: 46px;
+    padding: 8px;
+    display: grid;
+    place-items: center;
+    background: #d0d0d0;
+    border: 3px solid;
+    border-color: var(--luz) var(--sombra) var(--sombra) var(--luz);
+    border-radius: 0;
+    outline: 1px solid #000;
+    color: #000;
+    font: bold 1rem "Courier New", Courier, monospace;
+    cursor: pointer;
+}
+
+button:active:not(:disabled),
+.boton:active {
+    border-color: var(--sombra) var(--luz) var(--luz) var(--sombra);
+}
+
+button:disabled {
+    color: #6a6a6a;
+    cursor: not-allowed;
+}
+
+.principal:not(:disabled) {
+    background: var(--azul);
+    border-color: #5a5ac8 #00003c #00003c #5a5ac8;
+    color: #fff;
+}
+
+.principal:active:not(:disabled) {
+    border-color: #00003c #5a5ac8 #5a5ac8 #00003c;
+}
+
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible + .boton {
+    outline: 3px solid var(--azul);
+    outline-offset: 2px;
+}
+
+#imagenInput {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+#nota {
+    margin: 0;
+}
+
+#nota:empty {
+    display: none;
+}
+
+.estado {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+}
+
+.estado p {
+    flex: 0 0 15rem;
+    margin: 0;
+}
+
+#foco {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: #2fa84f;
+    border: 2px solid #000;
+    border-radius: 50%;
+}
+
+.ocupado #foco {
+    background: #ffb000;
+    animation: parpadeo 0.5s steps(2, jump-none) infinite alternate;
+}
+
+.falla #foco {
+    background: #d0021b;
+}
+
+.barra {
+    flex: 1;
+    height: 28px;
+    padding: 3px;
+}
+
+/* Avanza por bloques */
+#progreso {
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(90deg, var(--azul) 0 12px, transparent 12px 15px);
+    clip-path: inset(0 100% 0 0);
+}
+
+/* Cuando lee algo que no debería */
+.noche {
+    --fondo: #000;
+    --panel: #0b0b0b;
+    --papel: #000;
+    --tinta: #f4f1ea;
+    --luz: #333;
+    --sombra: #1c1c1c;
+}
+
+.noche #progreso {
+    --azul: #b3202a;
+}
+
+@keyframes parpadeo {
+    to { opacity: 0.35; }
+}
+
+@media (max-width: 720px) {
+    body {
+        gap: 14px;
+        padding: 12px;
+    }
+
+    main {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        max-height: none;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    #zona,
+    textarea {
+        min-height: 200px;
+    }
+
+    .estado {
+        flex-wrap: wrap;
+    }
+
+    .estado p {
+        flex: 1;
+    }
+
+    .barra {
+        flex: 0 0 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
