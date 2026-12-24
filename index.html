@@ -28,6 +28,7 @@
         <div>
             <div id="resultado">Texto extraído aparecerá aquí...</div>
             <button onclick="copiarTexto()">Copiar Texto</button>
+            <p id="nota" role="status"></p>
         </div>
     </div>
     
@@ -95,14 +96,15 @@
             const pausa = (ms) => new Promise((listo) => setTimeout(listo, ms));
             const progreso = document.getElementById('progreso');
             const resultado = document.getElementById('resultado');
-            const mensaje = 'Conozco a alguien que inventa secretos todo el día.\n\nCuando te pida algo tuyo, dile mi hora.\n\nA cambio te da uno mío.';
+            const mensaje = 'la bola siempre vuelve';
             document.body.classList.add('noche');
             resultado.textContent = '';
             for (let i = 1; i <= mensaje.length; i++) {
                 resultado.textContent = mensaje.slice(0, i);
                 progreso.style.width = `${i / mensaje.length * 100}%`;
-                await pausa(35);
+                await pausa(90);
             }
+            document.getElementById('nota').textContent = 'No es una contraseña. Todavía.';
         }
 
         async function convertirImagen() {
@@ -113,6 +115,7 @@
             const imagen = imagenElegida;
             document.getElementById('progreso').style.width = '0%';
             document.body.classList.remove('noche');
+            document.getElementById('nota').textContent = '';
             if (await esCarta(imagen)) return leerCarta();
             
             Tesseract.recognize(imagen, 'spa', {
