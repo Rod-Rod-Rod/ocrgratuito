@@ -15,7 +15,6 @@
         button { margin-top: 10px; }
         body { transition: background 1s, color 1s; }
         .noche { background: #000; color: #f4f1ea; }
-        .noche a { color: inherit; }
     </style>
 </head>
 <body>
@@ -96,7 +95,7 @@
             const pausa = (ms) => new Promise((listo) => setTimeout(listo, ms));
             const progreso = document.getElementById('progreso');
             const resultado = document.getElementById('resultado');
-            const mensaje = 'Son las 3:14.\n\nEn la mesa del inicio hay una casilla verde. Nadie apuesta ahí.\n\nTócala diez veces.';
+            const mensaje = 'Conozco a alguien que inventa secretos todo el día.\n\nCuando te pida algo tuyo, dile mi hora.\n\nA cambio te da uno mío.';
             document.body.classList.add('noche');
             resultado.textContent = '';
             for (let i = 1; i <= mensaje.length; i++) {
@@ -104,10 +103,6 @@
                 progreso.style.width = `${i / mensaje.length * 100}%`;
                 await pausa(35);
             }
-            const enlace = document.createElement('a');
-            enlace.href = '../Rod-Rod-Rod/';
-            enlace.textContent = 'Ir a la mesa';
-            resultado.append('\n\n', enlace);
         }
 
         async function convertirImagen() {
