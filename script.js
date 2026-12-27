@@ -5,7 +5,6 @@ const resultado = $('resultado');
 
 let imagenElegida = null;
 let ocupado = false;
-let regreso = null;
 
 function decir(texto, clase = '') {
     $('estado').textContent = texto;
@@ -40,7 +39,6 @@ function mostrarImagen(archivo) {
 
 // Borra el mensaje de la carta y vuelve al gris
 function salirDeNoche() {
-    clearTimeout(regreso);
     if (!document.body.classList.contains('noche')) return;
     document.body.classList.remove('noche');
     resultado.value = '';
@@ -105,7 +103,6 @@ async function leerCarta() {
         await new Promise((listo) => setTimeout(listo, 90));
     }
     $('nota').textContent = 'No es una contraseña. Todavía.';
-    regreso = setTimeout(quitarImagen, 7000);
 }
 
 async function leerImagen() {
@@ -140,10 +137,16 @@ async function convertirImagen() {
     actualizarBotones();
 }
 
+// La carta se queda hasta que alguien copia su mensaje
+function alCopiar() {
+    if (document.body.classList.contains('noche') && !ocupado) quitarImagen();
+    decir('Texto copiado');
+}
+
 async function copiarTexto() {
     try {
         await navigator.clipboard.writeText(resultado.value);
-        decir('Texto copiado');
+        alCopiar();
     } catch {
         resultado.select();
         decir('Cópialo con Ctrl + C', 'falla');
@@ -156,6 +159,8 @@ $('quitar').addEventListener('click', quitarImagen);
 $('convertir').addEventListener('click', convertirImagen);
 $('copiar').addEventListener('click', copiarTexto);
 resultado.addEventListener('input', actualizarBotones);
+// Con Ctrl + C, espera a que el navegador termine de copiar
+resultado.addEventListener('copy', () => { if (!ocupado) setTimeout(alCopiar); });
 
 document.addEventListener('paste', (e) => {
     const imagen = [...e.clipboardData.files].find((archivo) => archivo.type.startsWith('image/'));
