@@ -5,6 +5,7 @@ const resultado = $('resultado');
 
 let imagenElegida = null;
 let ocupado = false;
+let regreso = null;
 
 function decir(texto, clase = '') {
     $('estado').textContent = texto;
@@ -26,6 +27,7 @@ function actualizarBotones() {
 function mostrarImagen(archivo) {
     if (ocupado) return;
     if (!archivo?.type.startsWith('image/')) return decir('Eso no es una imagen', 'falla');
+    salirDeNoche();
     URL.revokeObjectURL(imagenMostrada.src);
     imagenElegida = archivo;
     imagenMostrada.src = URL.createObjectURL(archivo);
@@ -36,14 +38,23 @@ function mostrarImagen(archivo) {
     actualizarBotones();
 }
 
+// Borra el mensaje de la carta y vuelve al gris
+function salirDeNoche() {
+    clearTimeout(regreso);
+    if (!document.body.classList.contains('noche')) return;
+    document.body.classList.remove('noche');
+    resultado.value = '';
+    $('nota').textContent = '';
+}
+
 function quitarImagen() {
+    salirDeNoche();
     URL.revokeObjectURL(imagenMostrada.src);
     imagenElegida = null;
     imagenMostrada.removeAttribute('src');
     imagenMostrada.hidden = true;
     $('vacio').hidden = false;
     $('imagenInput').value = '';
-    document.body.classList.remove('noche');
     avanzar(0);
     decir('Listo');
     actualizarBotones();
@@ -94,34 +105,22 @@ async function leerCarta() {
         await new Promise((listo) => setTimeout(listo, 90));
     }
     $('nota').textContent = 'No es una contraseña. Todavía.';
-}
-
-// Junta los renglones cortados y separa los párrafos donde hay punto
-function ordenarTexto(texto) {
-    const parrafos = [];
-    for (const linea of texto.split('\n').map((l) => l.trim()).filter(Boolean)) {
-        const ultimo = parrafos.length - 1;
-        if (ultimo >= 0 && !parrafos[ultimo].endsWith('.')) parrafos[ultimo] += ` ${linea}`;
-        else parrafos.push(linea);
-    }
-    return parrafos.join('\n\n');
+    regreso = setTimeout(quitarImagen, 7000);
 }
 
 async function leerImagen() {
-    const { data } = await Tesseract.recognize(imagenElegida, 'spa', {
-        logger: ({ status, progress }) => {
-            if (status !== 'recognizing text') return;
-            avanzar(progress);
-            decir(`Leyendo ${Math.round(progress * 100)}%`, 'ocupado');
-        }
+    const { texto, hayCodigo } = await leerTexto(imagenElegida, (parte) => {
+        avanzar(parte);
+        decir(`Leyendo ${Math.round(parte * 100)}%`, 'ocupado');
     });
-    resultado.value = ordenarTexto(data.text);
+    resultado.value = texto;
+    if (hayCodigo) $('nota').textContent = 'Hay un código o contraseña. Revisa letras parecidas, como O y 0.';
 }
 
 async function convertirImagen() {
     if (!imagenElegida || ocupado) return;
     ocupado = true;
-    document.body.classList.remove('noche');
+    salirDeNoche();
     $('nota').textContent = '';
     resultado.value = '';
     avanzar(0);
