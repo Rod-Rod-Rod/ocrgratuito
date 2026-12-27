@@ -341,7 +341,55 @@ async function leerCodigo(origen, { letras, alto }) {
         }
     }
     const elegidas = votos.map((v) => Object.keys(v).sort((a, b) => v[b] - v[a])[0] ?? '?');
-    return corregirForma(elegidas, letras).join('');
+    return corregirCeros(corregirForma(elegidas, letras), letras, votos, origen);
+}
+
+// Cero con punto o raya: lados y centro con tinta, esquinas vacías
+function esCeroMarcado(origen, { x0, x1, y0, y1 }) {
+    const ancho = x1 - x0 + 1;
+    const alto = y1 - y0 + 1;
+    const { data } = origen.getContext('2d').getImageData(x0, y0, ancho, alto);
+    const tinta = (desdeX, hastaX, desdeY, hastaY, juntar) => {
+        const valores = [];
+        for (let y = Math.floor(desdeY * alto); y < hastaY * alto; y++) {
+            for (let x = Math.floor(desdeX * ancho); x < hastaX * ancho; x++) valores.push(1 - data[(y * ancho + x) * 4] / 255);
+        }
+        return juntar === 'max' ? Math.max(...valores) : valores.reduce((a, b) => a + b, 0) / valores.length;
+    };
+    const lados = [0.3, 0.5, 0.7].every((y) => tinta(0, 0.22, y - 0.03, y + 0.03, 'max') > 0.6
+        && tinta(0.78, 1, y - 0.03, y + 0.03, 'max') > 0.6);
+    const esquinas = [[0, 0], [0.9, 0], [0, 0.94], [0.9, 0.94]].every(([x, y]) => tinta(x, x + 0.1, y, y + 0.06) < 0.5);
+    return lados && esquinas && tinta(0.38, 0.62, 0.38, 0.62) > 0.35;
+}
+
+// Distingue O, o y 0. Si el dibujo no alcanza para saberlo, avisa que hay duda
+function corregirCeros(elegidas, letras, votos, origen) {
+    const proporcion = ({ x0, x1, y0, y1 }) => (x1 - x0 + 1) / (y1 - y0 + 1);
+    const redonda = (letra) => /[O0Øø]/.test(letra);
+    const mayuscula = mediana(letras.filter((_, i) => /[A-NPR-Z1-9]/.test(elegidas[i])).map((l) => l.cuerpo));
+    const chica = (l) => mayuscula && l.cuerpo < mayuscula * 0.88;
+    // Solo donde algún intento leyó algo redondo, para no tocar un 8 o una w
+    const marcada = letras.map((l, i) => !chica(l) && (/[O0ØøQ]/.test(elegidas[i]) || '0' in votos[i]) && esCeroMarcado(origen, l));
+
+    // En letra de ancho fijo la M se aprieta y la I se ensancha, y ahí la O también es angosta
+    let fija = marcada.includes(true) ? 1 : 0;
+    elegidas.forEach((letra, i) => {
+        if (/[MW]/.test(letra)) fija += proporcion(letras[i]) < 0.95 ? 1 : -1;
+        if (/[Iil]/.test(letra)) fija += proporcion(letras[i]) > 0.4 ? 1 : -1;
+        if (/[tf]/.test(letra)) fija += proporcion(letras[i]) > 0.52 ? 1 : -1;
+    });
+
+    let duda = false;
+    const texto = elegidas.map((letra, i) => {
+        if (marcada[i]) return '0';
+        if (!redonda(letra)) return letra;
+        if (chica(letras[i])) return 'o';
+        if (proporcion(letras[i]) > 0.77) return 'O';
+        if (fija) return fija > 0 ? 'O' : '0';
+        duda = true;
+        return letra;
+    }).join('');
+    return { texto, duda };
 }
 
 // La forma decide lo que el lector confunde: tildes y mayúsculas que se escriben igual
@@ -495,10 +543,13 @@ async function leerTexto(archivo, avisar) {
     const grande = limpiarRenglones(await leer('spa+eng', dibujarTinta(mapas[1]), '3'));
     alAvanzar = () => {};
 
+    let hayDuda = false;
     for (const codigo of codigos) {
         const { letras } = codigo;
+        const { texto, duda } = await leerCodigo(origen, codigo);
+        hayDuda ||= duda;
         insertar(normal, {
-            texto: await leerCodigo(origen, codigo),
+            texto,
             codigo: true,
             x0: letras[0].x0,
             x1: letras[letras.length - 1].x1,
@@ -506,5 +557,5 @@ async function leerTexto(archivo, avisar) {
             y1: Math.max(...letras.map((l) => l.y1))
         });
     }
-    return { texto: armarTexto(combinar(normal, grande)), hayCodigo: codigos.length > 0 };
+    return { texto: armarTexto(combinar(normal, grande)), hayCodigo: codigos.length > 0, hayDuda };
 }

@@ -106,12 +106,13 @@ async function leerCarta() {
 }
 
 async function leerImagen() {
-    const { texto, hayCodigo } = await leerTexto(imagenElegida, (parte) => {
+    const { texto, hayCodigo, hayDuda } = await leerTexto(imagenElegida, (parte) => {
         avanzar(parte);
         decir(`Leyendo ${Math.round(parte * 100)}%`, 'ocupado');
     });
     resultado.value = texto;
-    if (hayCodigo) $('nota').textContent = 'Hay un código o contraseña. Revisa letras parecidas, como O y 0.';
+    if (hayDuda) $('nota').textContent = 'En el código no se distingue bien la O del 0. Revísalo.';
+    else if (hayCodigo) $('nota').textContent = 'Hay un código o contraseña. Revísalo antes de usarlo.';
 }
 
 async function convertirImagen() {
